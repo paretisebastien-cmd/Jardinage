@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon potager</title>
+<meta name="description" content="Application de jardinage : analyse du sol, plan du potager et rotation, arrosage, récoltes, fiches culture, diagnostic.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eee4;--card:#f8faf5;--ink:#1f2a1c;--mute:#5b6a56;--line:#c9d4c2;--acc:#2f6b3a;--acc2:#7a4e2d;--F:#e8a07a;--L:#9cc97f;--R:#d6b67a;--G:#8fb5c9;--bad:#a8322a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151b13;--card:#1f281c;--ink:#e6eddf;--mute:#9aa994;--line:#34432f;--acc:#7dc98a;--acc2:#d1a37a;--F:#a8593a;--L:#4f7a3a;--R:#8a6c33;--G:#3d6478;--bad:#f08a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151b13;--card:#1f281c;--ink:#e6eddf;--mute:#9aa994;--line:#34432f;--acc:#7dc98a;--acc2:#d1a37a;--F:#a8593a;--L:#4f7a3a;--R:#8a6c33;--G:#3d6478;--bad:#f08a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{margin:0;font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--mute)}
+nav{display:flex;gap:4px;max-width:900px;margin:12px auto 0;padding:0 12px;overflow-x:auto}
+nav button{flex:1;white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 12px;border-radius:10px 10px 0 0;font:inherit;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{background:var(--card);border-bottom-color:var(--card);color:var(--acc)}
+main{max-width:900px;margin:0 auto;padding:0 12px 40px}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:0 0 14px 14px;padding:16px}
+section.on{display:block}
+h2{font-size:1.25rem;margin:18px 0 8px}h2:first-child{margin-top:0}
+h3{font-size:1rem;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:var(--mute)}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+button.b{font:inherit;font-weight:600;background:var(--acc);color:var(--card);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+button.b.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details p,details ol{margin:8px 0 0;color:var(--mute)}
+.res{margin-top:14px;padding:12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0}
+.res ul{margin:6px 0 0;padding-left:20px}
+.score{font-size:2rem;font-weight:800;color:var(--acc)}
+.plan{display:flex;flex-direction:column;border:3px solid var(--acc2);border-radius:6px;margin:12px auto;overflow:hidden;max-width:100%}
+.row{flex:1;display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px dashed var(--line);min-height:44px}
+.row:last-child{border:0}
+.row select{max-width:180px;padding:4px}
+
+.g-F{background:var(--F)}.g-L{background:var(--L)}.g-R{background:var(--R)}.g-G{background:var(--G)}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.85rem}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.g-F,.g-L,.g-R,.g-G{color:var(--ink)}td.g{color:var(--ink)}.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}.chip{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;border-radius:999px;font-size:.85rem}.chip button{border:0;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer;padding:0 6px;line-height:1}.row b{min-width:1.4em}#wd input{min-width:62px;padding:4px}
+.warn{color:var(--bad)}
+.tip{margin:6px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Mon potager</h1><p>Sol, plan, rotation, arrosage et permaculture au même endroit.</p></header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+<section id="t0">
+<h2>Analyser ma terre</h2>
+<p>Quatre tests simples, sans matériel coûteux. Faites-les sur 2 ou 3 endroits du potager, sur sol ressuyé (ni détrempé ni sec), puis saisissez les résultats plus bas.</p>
+<details><summary>Test du bocal (texture : sable, limon, argile)</summary><ol>
+<li>Prélevez de la terre à 10–20 cm de profondeur, émiettez-la, retirez cailloux et racines.</li>
+<li>Remplissez un bocal haut à un tiers de terre, ajoutez de l’eau jusqu’aux deux tiers et une cuillère de lessive en cristaux ou de sel.</li>
+<li>Secouez 3 minutes, posez sans toucher.</li>
+<li>Marquez le niveau à 1 minute (sable), à 2 heures (limon), à 24–48 h (argile). Calculez la part de chaque couche par rapport au dépôt total.</li></ol></details>
+<details><summary>Test du pH (acidité)</summary><p>Bandelettes ou kit de jardinerie (5 à 10 €), ou mesure à la sonde. Mélangez 1 volume de terre avec 2 volumes d’eau déminéralisée, laissez 30 minutes, mesurez. Le potager aime un pH de 6 à 7. En Bretagne, les sols sont souvent acides (granit, schiste) : vérifiez.</p></details>
+<details><summary>Test des vers de terre (vie du sol)</summary><p>Retournez un cube de terre de 20 cm de côté au printemps ou à l’automne (sol humide, plus de 10 °C), posez-le sur une bâche et comptez les vers. Plus de 10 vers : sol vivant. Moins de 5 : sol pauvre en matière organique ou tassé.</p></details>
+<details><summary>Test de structure et d’infiltration</summary><p>À la bêche, prenez une motte : elle doit se casser en grumeaux souples. Si elle reste en bloc, c’est compact. Si elle part en poussière, il manque de la matière organique. Pour l’eau : creusez un trou de 30 cm, remplissez-le, laissez vider, remplissez à nouveau et chronométrez la baisse du niveau.</p></details>
+<h2>Mes résultats</h2>
+<div class="grid">
+<label>Sable (%)<input id="sa" type="number" min="0" max="100" value="40"></label>
+<label>Limon (%)<input id="li" type="number" min="0" max="100" value="40"></label>
+<label>Argile (%)<input id="ar" type="number" min="0" max="100" value="20"></label>
+<label>pH<input id="ph" type="number" step="0.1" min="3" max="10" value="6.5"></label>
+<label>Vers de terre (par cube)<input id="ve" type="number" min="0" value="8"></label>
+<label>Couleur de la terre<select id="co"><option value="0">Claire, pâle</option><option value="1" selected>Brune</option><option value="2">Brun foncé, noire</option></select></label>
+<label>Structure<select id="st"><option value="0">Bloc compact</option><option value="2" selected>Grumeleuse</option><option value="1">Poudreuse</option></select></label>
+<label>Eau dans le trou<select id="ea"><option value="0">Stagne plus d’1 h</option><option value="2" selected>Part en 15 min à 1 h</option><option value="1">Part en moins de 15 min</option></select></label>
+</div>
+<p><button class="b" id="bs">Évaluer la fertilité</button></p>
+<div id="rs"></div>
+<h2>Suivi du pH</h2>
+<p style="margin-top:0">Mesurez une ou deux fois par an (automne et fin d’hiver) pour voir si vos amendements agissent.</p>
+<div class="grid">
+<label>Date<input id="phd" type="date"></label>
+<label>pH mesuré<input id="phv" type="number" step="0.1" min="3" max="10" placeholder="6.5"></label>
+<label>Zone ou rang<input id="phz" type="text" maxlength="40" placeholder="Rang 1"></label>
+</div>
+<p><button class="b" id="pha">Enregistrer la mesure</button></p>
+<p id="phm"></p>
+<div class="tw" id="phl"></div>
+</section>
+
+<section id="t1">
+<h2>Plan du potager</h2>
+<div class="grid">
+<label>Longueur (m)<input id="L" type="number" min="1" max="50" step="0.5" value="6"></label>
+<label>Largeur (m)<input id="W" type="number" min="1" max="30" step="0.5" value="4"></label>
+<label>Nombre de rangs<input id="N" type="number" min="1" max="12" value="4"></label>
+<label>Année de culture<select id="Y"><option value="0">Année 1</option><option value="1">Année 2</option><option value="2">Année 3</option><option value="3">Année 4</option></select></label>
+</div>
+<div id="plan" class="plan"></div>
+<div class="leg" id="leg"></div>
+<p><button class="b" id="auto">Remplir avec une rotation</button> <button class="b o" id="clr">Vider</button></p>
+<div id="adv"></div>
+<h2>Rotation sur 4 ans</h2>
+<p style="color:var(--mute);margin-top:0">Principe : légumineuses, puis légumes-fruits et choux (gourmands), puis légumes-feuilles, puis racines. Chaque rang change de famille chaque année.</p>
+<div class="tw"><table id="rot"></table></div>
+</section>
+
+<section id="t2">
+<h2>Arrosage de la semaine</h2>
+<p>Une semaine est plus fiable qu’un seul jour : la pluie d’un jour profite aux suivants, et on arrose en 2 ou 3 fois plutôt que chaque jour. Saisissez les prévisions des 7 jours (appli météo, Météo-France) et recalculez en milieu de semaine si elles changent.</p>
+<div class="grid"><label>Mois<select id="mo"></select></label><label>Paillage<select id="pa"><option value="1">Aucun</option><option value="0.7">Paillage épais</option></select></label></div>
+<div class="tw" style="margin-top:10px"><table id="wd"></table></div>
+<p><button class="b o" id="cp">Copier le lundi sur la semaine</button> <button class="b" id="bw">Calculer l’eau de la semaine</button></p>
+<div id="rw"></div>
+</section>
+
+<section id="t3">
+<h2>Idées permaculture</h2>
+<details open><summary>Associations de cultures</summary><div class="tw"><table id="ass"></table></div></details>
+<details><summary>Couvrir le sol en permanence</summary><p>Un sol nu se dessèche, se tasse et perd ses nutriments. Paillez avec tonte sèche, paille ou BRF (5 à 10 cm), et semez un engrais vert (phacélie, moutarde, seigle-vesce) dès qu’un rang se libère.</p></details>
+<details><summary>Buttes et lasagnes</summary><p>Sur sol pauvre ou tassé, empilez carton, matière brune (feuilles, broyat), matière verte (tontes, fanes) et compost mûr. Le sol se construit sans bêchage et gagne en rendement dès la première année.</p></details>
+<details><summary>Compost et purins</summary><p>Un compost de 6 à 9 mois nourrit le sol. Les purins d’ortie (croissance) et de consoude (floraison, fructification) se diluent à 5–10 %.</p></details>
+<details><summary>Biodiversité utile</summary><p>Plantez œillets d’Inde, capucines, bourrache et soucis en bordure : ils attirent pollinisateurs et auxiliaires. Un tas de bois, une haie mixte et un point d’eau accueillent hérissons, carabes et oiseaux.</p></details>
+<details><summary>Eau</summary><p>Récupérez l’eau de pluie, arrosez tôt le matin au pied, plutôt rarement et copieusement : les racines descendent chercher l’eau en profondeur.</p></details>
+</section>
+<section id="t4">
+<h2>Mes récoltes</h2>
+<div class="grid">
+<label>Date<input id="rd" type="date"></label>
+<label>Culture<select id="rc"></select></label>
+<label>Poids (kg)<input id="rk" type="number" min="0" step="0.1" value="1"></label>
+<label>Note<input id="rn" type="text" maxlength="80" placeholder="variété, qualité…"></label>
+</div>
+<p><button class="b" id="ra">Ajouter la récolte</button></p>
+<div id="rsum"></div>
+<div class="tw"><div id="rl"></div></div>
+</section>
+<section id="t5">
+<h2>Fiches culture</h2>
+<label>Culture<select id="fs"></select></label>
+<div id="fc"></div>
+</section>
+<section id="t6">
+<h2>Diagnostic : que se passe-t-il ?</h2>
+<label>Symptôme observé<select id="ds"></select></label>
+<div id="dr"></div>
+</section>
+
+<section id="t7">
+<h2>Paramètres et sauvegarde</h2>
+<p>Vos données (plan, récoltes, pH, météo saisie) sont gardées dans ce navigateur. Exportez-les régulièrement pour ne rien perdre, et importez-les pour les retrouver sur un autre appareil.</p>
+<h3>Exporter</h3>
+<p><button class="b" id="ex">Télécharger la sauvegarde (.json)</button></p>
+<p id="exm" style="color:var(--mute)"></p>
+<label>Ou copiez ce texte et collez-le dans une note<textarea id="ext" rows="4" readonly></textarea></label>
+<h3 style="margin-top:18px">Importer</h3>
+<label>Fichier de sauvegarde<input type="file" id="imf" accept=".json,application/json"></label>
+<label style="margin-top:8px">Ou collez le texte sauvegardé<textarea id="imt" rows="4"></textarea></label>
+<p><button class="b o" id="imv">Vérifier le texte collé</button></p>
+<div id="imr"></div>
+</section>
+</main>
+<script>
+const P={tomate:{n:"Tomate",g:"F",kc:1.15,y:6,a:["basilic","carotte","œillet d’Inde"],x:["pomme de terre","chou"]},
+courgette:{n:"Courgette",g:"F",kc:1,y:5,a:["capucine","maïs","haricot"],x:["pomme de terre"]},
+poivron:{n:"Poivron",g:"F",kc:1.05,y:3,a:["basilic","oignon"],x:["fenouil"]},
+chou:{n:"Chou",g:"F",kc:1.05,y:4,a:["céleri","thym","capucine"],x:["fraisier","tomate"]},
+salade:{n:"Salade",g:"L",kc:1,y:3,a:["carotte","radis","fraisier"],x:["persil"]},
+epinard:{n:"Épinard",g:"L",kc:1,y:2,a:["fraisier","radis"],x:["betterave"]},
+carotte:{n:"Carotte",g:"R",kc:1,y:3,a:["poireau","oignon","romarin"],x:["aneth"]},
+betterave:{n:"Betterave",g:"R",kc:1,y:3,a:["oignon","chou-rave"],x:["épinard"]},
+pdt:{n:"Pomme de terre",g:"R",kc:1.15,y:3,a:["haricot","œillet d’Inde"],x:["tomate","courgette"]},
+poireau:{n:"Poireau",g:"R",kc:1,y:4,a:["carotte","céleri"],x:["haricot","pois"]},
+haricot:{n:"Haricot",g:"G",kc:1.1,y:2,a:["carotte","courgette","sarriette"],x:["oignon","ail"]},
+pois:{n:"Pois",g:"G",kc:1.15,y:1.5,a:["carotte","radis"],x:["ail","oignon"]},
+butternut:{n:"Courge butternut",g:"F",kc:1,y:4,a:["maïs","haricot","capucine"],x:["pomme de terre"]},
+potiron:{n:"Potiron",g:"F",kc:1,y:4,a:["maïs","haricot"],x:["pomme de terre"]},
+potimarron:{n:"Potimarron",g:"F",kc:1,y:4,a:["maïs","haricot"],x:["pomme de terre"]},
+concombre:{n:"Concombre",g:"F",kc:1,y:4,a:["haricot","maïs","capucine"],x:["pomme de terre"]},
+aubergine:{n:"Aubergine",g:"F",kc:1.05,y:3,a:["haricot","basilic"],x:["fenouil"]},
+brocoli:{n:"Brocoli",g:"F",kc:1.05,y:2,a:["céleri","thym","capucine"],x:["fraisier","tomate"]},
+chouf:{n:"Chou-fleur",g:"F",kc:1.05,y:2.5,a:["céleri","thym","capucine"],x:["fraisier","tomate"]},
+mais:{n:"Maïs doux",g:"F",kc:1.1,y:2,a:["haricot","courge","concombre"],x:["tomate"]},
+mache:{n:"Mâche",g:"L",kc:1,y:1.5,a:["carotte","poireau"],x:[]},
+blette:{n:"Blette",g:"L",kc:1,y:4,a:["oignon","chou"],x:["betterave"]},
+persil:{n:"Persil",g:"L",kc:1,y:2,a:["tomate","carotte"],x:["salade"]},
+basilic:{n:"Basilic",g:"L",kc:1,y:1.5,a:["tomate","poivron"],x:[]},
+fenouil:{n:"Fenouil",g:"L",kc:1,y:3,a:[],x:["tomate","haricot","carotte"]},
+celeri:{n:"Céleri-branche",g:"L",kc:1.1,y:4,a:["chou","poireau","tomate"],x:["maïs"]},
+navet:{n:"Navet",g:"R",kc:1,y:3,a:["pois","salade"],x:["pomme de terre"]},
+radis:{n:"Radis",g:"R",kc:0.9,y:2,a:["carotte","salade","tomate"],x:["chou"]},
+oignon:{n:"Oignon",g:"R",kc:0.9,y:3,a:["carotte","betterave","salade"],x:["haricot","pois"]},
+ail:{n:"Ail",g:"R",kc:0.9,y:2,a:["tomate","carotte","betterave"],x:["haricot","pois"]},
+echalote:{n:"Échalote",g:"R",kc:0.9,y:2.5,a:["carotte","betterave"],x:["haricot","pois"]},
+panais:{n:"Panais",g:"R",kc:1,y:3,a:["radis","oignon"],x:[]},
+celerirave:{n:"Céleri-rave",g:"R",kc:1.05,y:3,a:["poireau","chou"],x:["pomme de terre"]},
+feve:{n:"Fève",g:"G",kc:1.1,y:1.5,a:["carotte","salade"],x:["ail","oignon"]}};
+const GN={F:"Fruits et choux",L:"Feuilles et aromatiques",R:"Racines et bulbes",G:"Légumineuses"},CY=["G","F","L","R"],DEF={G:"haricot",F:"tomate",L:"salade",R:"carotte"};
+const MO=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"],RA=[10,15.4,23,31.5,38,40.5,39,33.5,26.5,18.5,11.5,8.6];
+const $=id=>document.getElementById(id);
+let S={rows:[]};
+try{S=JSON.parse(localStorage.getItem("potager")||"{}");if(!S.rows)S={rows:[]}}catch(e){S={rows:[]}}
+function save(){try{localStorage.setItem("potager",JSON.stringify({rows:S.rows,L:$("L").value,W:$("W").value,N:$("N").value,Y:$("Y").value}))}catch(e){}}
+// onglets
+["Ma terre","Plan et rotation","Arrosage","Permaculture","Récoltes","Fiches","Diagnostic","Paramètres"].forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=()=>{document.querySelectorAll("section").forEach((s,j)=>s.classList.toggle("on",i==j));[...$("tabs").children].forEach((c,j)=>c.setAttribute("aria-selected",i==j));if(i==2)water(true);if(i==7)$("ext").value=JSON.stringify(snap(),null,1)};$("tabs").appendChild(b)});
+$("tabs").children[0].click();
+// sol
+$("bs").onclick=()=>{const sa=+$("sa").value,li=+$("li").value,ar=+$("ar").value,ph=+$("ph").value,ve=+$("ve").value;let s=0,t=[],w=[];
+const tot=sa+li+ar;if(Math.abs(tot-100)>5)w.push("Les trois pourcentages devraient faire environ 100 (actuellement "+tot+").");
+let tx=ar>35?"argileuse (lourde, froide, collante)":sa>50?"sableuse (légère, filtrante)":li>50?"limoneuse (battante, tasse facilement)":"équilibrée (franche)";
+if(ar>35){t.push("Texture argileuse : apportez du compost mûr et du sable grossier, ne travaillez jamais le sol détrempé, optez pour les buttes.");s+=1}else if(sa>50){t.push("Texture sableuse : paillez épais et apportez du compost chaque année pour retenir l’eau et les nutriments.");s+=1}else{s+=2}
+if(ph<5.5){t.push("pH acide ("+ph+") : un chaulage léger à l’automne (carbonate de calcium ou maërl, environ 100 à 200 g/m²) remonte le pH. Retestez ensuite.");s+=0}else if(ph<6){t.push("pH un peu bas : surveillez-le, les légumineuses et les choux préfèrent 6 à 7.");s+=1}else if(ph<=7.2){s+=2}else{t.push("pH élevé : apportez de la matière organique acide (feuilles, compost de fougères) et évitez les cendres.");s+=1}
+if(ve>=10)s+=2;else if(ve>=5)s+=1;else t.push("Peu de vers : nourrissez la vie du sol avec un paillage et du compost, et réduisez le travail du sol.");
+const co=+$("co").value;s+=co;if(co==0)t.push("Terre claire : peu de matière organique. Compost, fumier décomposé et engrais verts sont prioritaires.");
+const st=+$("st").value;s+=st;if(st==0)t.push("Structure compacte : ameublissez à la grelinette sans retourner, puis semez un engrais vert à racines profondes (radis fourrager, seigle).");if(st==1)t.push("Structure poudreuse : ajoutez de la matière organique, les grumeaux se forment avec l’activité biologique.");
+const ea=+$("ea").value;s+=ea;if(ea==0)t.push("L’eau stagne : drainage insuffisant. Surélevez les planches, ouvrez le sol en profondeur.");if(ea==1)t.push("Eau trop vite évacuée : paillez et augmentez la matière organique.");
+const n=Math.round(s/12*10*10)/10,lv=n>=7.5?"Sol fertile":n>=5?"Sol correct, améliorable":"Sol à reconstruire";
+if(!t.length)t.push("Rien d’urgent : entretenez avec un paillage et 2 à 3 L/m² de compost chaque année.");
+$("rs").innerHTML='<div class="res"><div class="score">'+n+'/10</div><strong>'+lv+'</strong> — texture '+tx+'.'+w.map(x=>'<p class="warn">'+x+'</p>').join("")+'<h3 style="margin-top:10px">Pour progresser</h3><ul>'+t.map(x=>"<li>"+x+"</li>").join("")+'<li>Rendement : visez 3 à 5 kg/m² par an en cultures variées avec un sol vivant, couvert toute l’année.</li></ul></div>'};
+// plan
+function opts(){return Object.keys(GN).map(g=>`<optgroup label="${GN[g]}">`+Object.keys(P).filter(k=>P[k].g==g).sort((a,b)=>P[a].n.localeCompare(P[b].n,"fr")).map(k=>`<option value="${k}">${P[k].n}</option>`).join("")+"</optgroup>").join("")}
+function cur(){const N=Math.max(1,Math.min(12,+$("N").value||1));S.rows=S.rows.map(r=>Array.isArray(r)?r:[r]);while(S.rows.length<N)S.rows.push([DEF[CY[S.rows.length%4]]]);S.rows.length=N;return N}
+const bad=(a,b)=>P[a].x.some(x=>P[b].n.toLowerCase().includes(x))||P[b].x.some(x=>P[a].n.toLowerCase().includes(x));
+const good=(a,b)=>P[a].a.some(x=>P[b].n.toLowerCase().includes(x))||P[b].a.some(x=>P[a].n.toLowerCase().includes(x));
+function plan(){const N=cur(),L=+$("L").value||1,W=+$("W").value||1,p=$("plan");p.style.width=Math.min(100,Math.max(60,L/W*45))+"%";
+p.innerHTML=S.rows.map((r,i)=>`<div class="row"><b>${i+1}</b><div class="chips">${r.map((k,j)=>`<span class="chip g-${P[k].g}">${P[k].n} · ${(L/r.length).toFixed(1)} m<button data-i="${i}" data-j="${j}" aria-label="Retirer ${P[k].n} du rang ${i+1}">×</button></span>`).join("")}</div><select data-add="${i}" aria-label="Ajouter au rang ${i+1}"><option value="">+ Ajouter</option>${opts()}</select></div>`).join("");
+p.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.rows[+b.dataset.i].splice(+b.dataset.j,1);if(!S.rows[+b.dataset.i].length)S.rows[+b.dataset.i]=[DEF.L];S.base=null;plan()});
+p.querySelectorAll("select").forEach(e=>e.onchange=()=>{if(e.value){S.rows[+e.dataset.add].push(e.value);S.base=null;plan()}});
+$("leg").innerHTML=Object.keys(GN).map(g=>`<span><i class="g-${g}"></i>${GN[g]}</span>`).join("")+`<span>${L} m × ${W} m, rang = ${(W/N).toFixed(2)} m de large. Plusieurs légumes sur un rang se partagent sa longueur.</span>`;
+const a=new Set,g=new Set;let y=0;
+S.rows.forEach((r,i)=>r.forEach((k,j)=>{y+=P[k].y*(L/r.length)*(W/N);r.slice(j+1).forEach(m=>{if(k==m)return;if(bad(k,m))a.add(`Rang ${i+1} : ${P[k].n} et ${P[m].n} se gênent, séparez-les.`);else if(good(k,m))g.add(`${P[k].n} + ${P[m].n} (rang ${i+1})`)});if(i)S.rows[i-1].forEach(q=>{if(bad(k,q))a.add(`Rangs ${i} et ${i+1} : ${P[q].n} et ${P[k].n} voisins se gênent.`)})}));
+if(!S.rows.flat().some(k=>P[k].g=="G"))a.add("Aucune légumineuse : ajoutez des haricots ou des pois pour enrichir le sol en azote.");
+$("adv").innerHTML='<div class="res"><strong>Surface : '+(L*W).toFixed(1)+' m². Récolte estimée : environ '+Math.round(y)+' kg/an.</strong>'+(g.size?'<p>Bonnes associations : '+[...g].join(", ")+".</p>":"")+(a.size?'<ul class="warn">'+[...a].map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<p>Aucun conflit repéré.</p>")+"</div>";
+let h="<tr><th>Rang</th>"+[1,2,3,4].map(i=>"<th>Année "+i+"</th>").join("")+"</tr>";
+S.rows.forEach((r,i)=>{h+="<tr><td>"+(i+1)+"</td>"+[0,1,2,3].map(yr=>{const ks=yr?[...new Set(r.map(k=>DEF[CY[(CY.indexOf(P[k].g)+yr)%4]]))]:r;return`<td class="g g-${P[ks[0]].g}">${ks.map(k=>P[k].n).join(" + ")}</td>`}).join("")+"</tr>"});$("rot").innerHTML=h;save();}
+["L","W","N"].forEach(i=>$(i).oninput=plan);
+$("Y").onchange=()=>{const d=+$("Y").value;cur();S.base=S.base||S.rows.map(r=>r.slice());S.rows=S.base.map(r=>d?[...new Set(r.map(k=>DEF[CY[(CY.indexOf(P[k].g)+d)%4]]))]:r.slice());plan()};
+$("auto").onclick=()=>{S.base=null;const N=cur();S.rows=Array.from({length:N},(_,i)=>[DEF[CY[(i+(+$("Y").value))%4]]]);plan()};
+$("clr").onclick=()=>{S.rows=[];S.base=null;plan()};
+// eau
+const DJ=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+$("mo").innerHTML=MO.map((m,i)=>`<option value="${i}">${m}</option>`).join("");$("mo").value=new Date().getMonth();
+$("wd").innerHTML="<tr><th>Jour</th><th>Mini °C</th><th>Maxi °C</th><th>Humid. %</th><th>Vent km/h</th><th>Pluie mm</th></tr>"+DJ.map((d,i)=>`<tr><td>${d}</td>`+[10,22,60,10,0].map((v,j)=>`<td><input type="number" step="any" min="${j>1?0:-20}" value="${v}" data-d="${i}" data-f="${j}" aria-label="${d}"></td>`).join("")+"</tr>").join("");
+$("cp").onclick=()=>{const v=[...$("wd").querySelectorAll('input[data-d="0"]')].map(x=>x.value);$("wd").querySelectorAll("input").forEach(x=>x.value=v[+x.dataset.f])};
+function water(quiet){cur();if(quiet&&!S.rows.length)return;const D=[...Array(7)].map(()=>[]);$("wd").querySelectorAll("input").forEach(x=>D[+x.dataset.d][+x.dataset.f]=+x.value);
+const pa=+$("pa").value,ra=RA[+$("mo").value]/2.45,ets=[];let rain=0;
+D.forEach(([tn,tx,hr,vt,pl])=>{let et=0.0023*((tn+tx)/2+17.8)*Math.sqrt(Math.max(tx-tn,1))*ra;et=Math.max(0,et*(1+(60-hr)/250)*(1+(vt-10)/150));ets.push(et);rain+=pl>=2?pl*0.8:0});
+const E=ets.reduce((a,b)=>a+b,0),N=S.rows.length,L=+$("L").value||1,W=+$("W").value||1;let tot=0;
+const rows=S.rows.map((r,i)=>r.map(k=>{const need=Math.max(0,E*P[k].kc*pa-rain),lit=need*(L/r.length)*(W/N);tot+=lit;return`<tr><td>${i+1}</td><td>${P[k].n}</td><td>${need.toFixed(0)} mm</td><td>${lit.toFixed(0)} L</td></tr>`}).join("")).join("");
+const avg=tot/(L*W),ns=avg<=10?1:avg<=25?2:3;
+$("rw").innerHTML=`<div class="res"><strong>Évapotranspiration de la semaine : ${E.toFixed(0)} mm. Pluie utile : ${rain.toFixed(0)} mm.</strong><br>Besoin total du potager : <span class="score">${tot.toFixed(0)} L</span>${tot==0?"<p>Pas d’arrosage cette semaine : la pluie couvre les besoins.</p>":`<p>Soit ${ns} arrosage${ns>1?"s":""} d’environ ${(avg/ns).toFixed(0)} L/m² (${(tot/ns).toFixed(0)} L par passage), espacés régulièrement.</p>`}</div><div class="tw"><table><tr><th>Rang</th><th>Culture</th><th>Besoin</th><th>Eau</th></tr>${rows}</table></div><p style="color:var(--mute)">1 mm correspond à 1 L par m². Estimation indicative : arrosez au pied, le matin, et vérifiez l’humidité à 5 cm de profondeur avec le doigt. Sur sol argileux, espacez les arrosages ; sur sol sableux, rapprochez-les.</p>`}
+$("bw").onclick=()=>water(false);
+$("ass").innerHTML="<tr><th>Culture</th><th>Amies</th><th>À éloigner</th></tr>"+Object.values(P).map(p=>`<tr><td>${p.n}</td><td>${p.a.join(", ")}</td><td>${p.x.join(", ")}</td></tr>`).join("");
+// journal
+let J={ph:[],rec:[]};try{J=Object.assign(J,JSON.parse(localStorage.getItem("potager-j")||"{}"))}catch(e){}
+const sj=()=>{try{localStorage.setItem("potager-j",JSON.stringify(J))}catch(e){}};
+const td=()=>new Date().toISOString().slice(0,10),fd=d=>d.split("-").reverse().join("/");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// pH
+function rph(){const a=J.ph.slice().sort((x,y)=>x.d<y.d?-1:1);
+$("phl").innerHTML=a.length?"<table><tr><th>Date</th><th>pH</th><th>Zone</th><th></th></tr>"+a.map(e=>`<tr><td>${fd(e.d)}</td><td>${e.v}</td><td>${esc(e.z)}</td><td><button class="b o" data-x="${J.ph.indexOf(e)}">Supprimer</button></td></tr>`).join("")+"</table>":"<p>Aucune mesure enregistrée.</p>";
+let m="";if(a.length>1){const df=a[a.length-1].v-a[0].v;m=`Évolution depuis la première mesure : ${df>0?"+":""}${df.toFixed(1)}. `}
+if(a.length){const l=a[a.length-1].v;m+=l<6?"Dernier pH trop acide pour la plupart des légumes : un chaulage léger est à envisager.":l>7.2?"Dernier pH élevé : évitez chaux et cendres.":"Dernier pH dans la bonne zone (6 à 7)."}
+$("phm").textContent=m;$("phl").querySelectorAll("button").forEach(b=>b.onclick=()=>{J.ph.splice(+b.dataset.x,1);sj();rph()})}
+$("phd").value=td();$("pha").onclick=()=>{const v=parseFloat($("phv").value);if(!(v>=3&&v<=10))return;J.ph.push({d:$("phd").value||td(),v,z:$("phz").value});sj();rph()};
+// récoltes
+$("rc").innerHTML=opts();$("rd").value=td();
+function rrec(){const a=J.rec.slice().sort((x,y)=>x.d<y.d?1:-1),by={},yr={};let tot=0;
+J.rec.forEach(e=>{by[e.c]=(by[e.c]||0)+e.k;yr[e.d.slice(0,4)]=(yr[e.d.slice(0,4)]||0)+e.k;tot+=e.k});
+const L=+$("L").value||1,W=+$("W").value||1;
+$("rsum").innerHTML=J.rec.length?`<div class="res"><span class="score">${tot.toFixed(1)} kg</span> récoltés. Par année : ${Object.keys(yr).sort().map(y=>y+" : "+yr[y].toFixed(1)+" kg ("+(yr[y]/(L*W)).toFixed(1)+" kg/m²)").join(" ; ")}.</div><div class="tw"><table><tr><th>Culture</th><th>Total</th></tr>${Object.keys(by).map(c=>`<tr><td>${P[c].n}</td><td>${by[c].toFixed(1)} kg</td></tr>`).join("")}</table></div>`:"<p>Notez vos récoltes pour suivre vos totaux par culture et par an.</p>";
+$("rl").innerHTML=a.length?"<table><tr><th>Date</th><th>Culture</th><th>Poids</th><th>Note</th><th></th></tr>"+a.map(e=>`<tr><td>${fd(e.d)}</td><td>${P[e.c].n}</td><td>${e.k} kg</td><td>${esc(e.n)}</td><td><button class="b o" data-x="${J.rec.indexOf(e)}">Supprimer</button></td></tr>`).join("")+"</table>":"";
+$("rl").querySelectorAll("button").forEach(b=>b.onclick=()=>{J.rec.splice(+b.dataset.x,1);sj();rrec()})}
+$("ra").onclick=()=>{const k=parseFloat($("rk").value);if(!(k>0))return;J.rec.push({d:$("rd").value||td(),c:$("rc").value,k,n:$("rn").value});$("rn").value="";sj();rrec()};
+// fiches
+const FC={tomate:["Semis sous abri en mars-avril, plantation mi-mai après les gelées","Juillet à octobre","50-60 cm sur le rang, 80 cm entre rangs","Tuteurez, paillez, supprimez les gourmands, arrosez au pied.","Mildiou par temps humide : ne mouillez jamais le feuillage."],
+courgette:["Semis en godets avril, ou en place en mai ; plantation mi-mai","Juin à octobre","80-100 cm","Récoltez jeune (15-20 cm) pour relancer la production.","Oïdium en fin d’été, limaces sur jeunes plants."],
+poivron:["Semis au chaud février-mars, plantation fin mai","Août à octobre","50 cm","Il aime la chaleur : un abri est utile en Bretagne.","Froid et pucerons."],
+chou:["Semis en pépinière avril-juin, repiquage juin-juillet","Automne et hiver","50-60 cm","Filet anti-insectes dès la plantation, sol ferme et riche.","Piérides, altises, hernie du chou (sol acide : surveillez le pH)."],
+salade:["Semis de mars à septembre, en petites quantités tous les 15 jours","6 à 10 semaines après semis","25-30 cm","Semez peu et souvent pour éviter de tout récolter d’un coup.","Limaces, montée à graines en été."],
+epinard:["Semis mars-mai et août-octobre","6 à 8 semaines après semis","10-15 cm","Préférez mi-ombre l’été et sol frais.","Monte vite à graines quand il fait chaud."],
+carotte:["Semis en place mars-juillet, 1 cm de profondeur","3 à 4 mois après semis","5 cm après éclaircissage","Sol meuble, sans cailloux ni fumier frais.","Mouche de la carotte : filet, voisinage du poireau."],
+betterave:["Semis avril-juillet, 2 cm de profondeur","3 à 4 mois après semis","10-15 cm","Trempez les graines quelques heures avant le semis.","Sol sec au semis, carence en bore."],
+pdt:["Plantation de mi-mars à avril, plants germés","Juin à septembre","35-40 cm, 70 cm entre rangs","Butter deux fois pour éviter le verdissement.","Mildiou, doryphores. Éloignez les tomates."],
+poireau:["Semis en pépinière février-mai, repiquage juin-juillet","Automne et hiver","15 cm sur le rang, 30 cm entre rangs","Plantez profond dans un trou pour blanchir le fût.","Mite du poireau, rouille par temps humide."],
+haricot:["Semis mai-juillet, sol supérieur à 12 °C, 3-4 cm de profondeur","2 à 3 mois après semis","Poquets tous les 40 cm","Récoltez régulièrement pour prolonger la production.","Graines qui pourrissent en sol froid et humide, pucerons noirs."],
+pois:["Semis février-mai, 3-4 cm de profondeur","3 mois après semis","5 cm entre graines, 40 cm entre rangs","Tuteurez avec des branches ou un grillage.","Oiseaux qui mangent les semis : filet léger."],
+butternut:["Semis en godets avril-début mai, plantation fin mai","Septembre-octobre, peau dure et pédoncule sec","1 m en tous sens","Paillez et laissez courir au soleil.","Oïdium en fin d’été."],
+potiron:["Semis en godets avril-mai, plantation fin mai","Septembre-octobre","1,5 m en tous sens","Gardez 2-3 fruits par pied pour de gros potirons.","Oïdium, limaces sur jeunes plants."],
+potimarron:["Semis en godets avril-mai, plantation fin mai","Septembre-octobre","1 m","Se conserve plusieurs mois au sec.","Oïdium, limaces."],
+concombre:["Semis en godets avril, plantation fin mai (abri conseillé)","Juillet-septembre","50-60 cm, sur tuteur","Arrosage régulier pour éviter l’amertume.","Oïdium, limaces, froid."],
+aubergine:["Semis au chaud février-mars, plantation fin mai sous abri","Août-octobre","50-60 cm","Elle exige de la chaleur : abri très utile en Bretagne.","Pucerons, froid, doryphores."],
+brocoli:["Semis avril-juin, repiquage mai-juillet","Septembre à décembre","40-50 cm","Coupez la tête principale avant floraison : des repousses suivent.","Piérides, altises, hernie du chou."],
+chouf:["Semis avril-juin, repiquage mai-juillet","Septembre à décembre","50-60 cm","Sol riche, frais, jamais acide.","Piérides, altises, hernie du chou."],
+mais:["Semis en place mai-juin, sol supérieur à 12 °C","Août-septembre","25-30 cm, en carré de plusieurs rangs","Plantez en bloc (pas en ligne unique) pour bien polliniser.","Oiseaux sur les semis, manque d’eau à la floraison."],
+mache:["Semis août-octobre","Octobre à mars","10 cm, lignes serrées","Excellente culture d’hiver après des légumes d’été.","Germination lente en sol sec."],
+blette:["Semis avril-juillet","Juin à novembre (coupe des feuilles)","30-40 cm","Coupez les feuilles extérieures, la plante repousse.","Limaces."],
+persil:["Semis mars-juillet","Toute l’année en coupe","20 cm","Germination lente (3 à 5 semaines) : gardez le sol frais.","Monte à graines la 2e année."],
+basilic:["Semis en godets avril, plantation fin mai","Juillet-septembre","25 cm","Pincez les fleurs pour garder des feuilles.","Froid, limaces."],
+fenouil:["Semis mai-juillet en place","Septembre-octobre","25-30 cm","Butter le pied pour blanchir le bulbe.","Mauvais voisin de la plupart des légumes, monte si semé trop tôt."],
+celeri:["Semis sous abri mars-avril, repiquage mai","Août-novembre","30-40 cm","Sol riche et arrosage abondant.","Rouille, manque d’eau."],
+navet:["Semis mars-mai et août-octobre, 1 cm de profondeur","6 à 10 semaines après semis","10-15 cm","Récoltez jeune (5 cm) pour garder la tendreté.","Altises, mouche du chou."],
+radis:["Semis de mars à septembre, 1 cm de profondeur","3 à 5 semaines après semis","3-5 cm","Idéal pour débuter : semez tous les 15 jours.","Altises, radis creux si arrosage irrégulier."],
+oignon:["Plantation de bulbilles mars-avril","Juillet-août, feuillage tombé","10 cm, 20 cm entre rangs","Posez les bulbilles sans les enterrer complètement.","Mildiou, mouche de l’oignon."],
+ail:["Plantation octobre-novembre ou février-mars","Juin-juillet, feuilles jaunies","10-15 cm","Pointe vers le haut, caïeux à 2-3 cm de profondeur.","Rouille en année humide."],
+echalote:["Plantation février-avril","Juillet","15-20 cm","Laissez sécher les bulbes au soleil après récolte.","Pourriture en sol humide."],
+panais:["Semis mars-mai, germination lente","Octobre à février","10-15 cm","Très résistant au froid : laissez-le en terre l’hiver.","Germination irrégulière : graines fraîches."],
+celerirave:["Semis sous abri mars, repiquage mai","Octobre-novembre","30-40 cm","Gardez le collet visible et arrosez régulièrement.","Manque d’eau, rouille."],
+feve:["Semis octobre-novembre ou février-avril","Mai-juillet","20 cm, 40 cm entre rangs","Pincez les têtes à la floraison contre les pucerons noirs.","Pucerons noirs, sol trop humide."]};
+const FL=["Semis et plantation","Récolte","Espacement","Astuce","Points d’attention"];
+$("fs").innerHTML=opts();$("fs").onchange=()=>{const k=$("fs").value;$("fc").innerHTML=`<div class="res"><h3>${P[k].n} · famille ${GN[P[k].g].toLowerCase()}</h3><ul>${FC[k].map((t,i)=>`<li><strong>${FL[i]} :</strong> ${t}</li>`).join("")}<li><strong>Eau :</strong> besoin moyen (coefficient ${P[k].kc}), rendement indicatif ${P[k].y} kg/m².</li><li><strong>Associations :</strong> ${P[k].a.join(", ")}. <strong>À éloigner :</strong> ${P[k].x.join(", ")}.</li></ul></div>`};$("fs").onchange();
+// diagnostic
+const DG=[["Feuilles du bas qui jaunissent","Manque d’azote, ou sol trop humide et tassé.","Apportez du compost ou du purin d’ortie dilué, vérifiez le drainage et réduisez l’arrosage."],
+["Taches brunes sur feuilles et fruits, temps humide","Mildiou (tomate, pomme de terre).","Retirez les feuilles atteintes, arrosez au pied, aérez. Choisissez des variétés résistantes. Le cuivre reste un dernier recours."],
+["Poudre blanche sur les feuilles","Oïdium (courgette, concombre, pois).","Aérez, arrosez au pied, retirez les feuilles touchées. Lait dilué à 10 % en pulvérisation préventive."],
+["Feuilles rongées, traces gluantes","Limaces et escargots.","Ramassage le soir, arrosage le matin, barrières et pièges. Favorisez hérissons, oiseaux et carabes."],
+["Petits trous dans les feuilles de chou ou radis","Altises.","Gardez le sol frais, couvrez d’un filet anti-insectes."],
+["Chenilles sur les choux","Piérides du chou.","Filet dès la plantation et ramassage des œufs jaunes sous les feuilles."],
+["Colonies de petits insectes sous les feuilles","Pucerons.","Jet d’eau, eau savonneuse diluée, accueillez les coccinelles avec des fleurs en bordure."],
+["Fond noir sur les tomates","Nécrose apicale : arrosage irrégulier et calcium mal absorbé.","Arrosez régulièrement et paillez. Évitez l’excès d’engrais azoté."],
+["Plantes qui montent en graines trop tôt","Chaleur, sécheresse ou semis trop tardif.","Semez à la bonne période, ombrez l’été, arrosez régulièrement."],
+["Plants chétifs, croissance lente","Sol pauvre, froid, tassé ou pH inadapté.","Testez le sol (onglet Ma terre), apportez du compost, paillez, ameublissez sans retourner."],
+["Plante qui se flétrit malgré l’arrosage","Racines atteintes (ver gris, taupin, mouche du chou) ou sol asphyxié.","Déterrez un pied pour regarder les racines, améliorez le drainage, protégez par un filet ou une collerette."]];
+$("ds").innerHTML=DG.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join("");
+$("ds").onchange=()=>{const d=DG[+$("ds").value];$("dr").innerHTML=`<div class="res"><strong>Cause probable :</strong> ${d[1]}<p><strong>Que faire :</strong> ${d[2]}</p></div>`};$("ds").onchange();
+rph();rrec();
+// paramètres
+const num=(v,a,b,d)=>{v=parseFloat(v);return v>=a&&v<=b?v:d};
+function snap(){return{app:"potager",v:1,date:new Date().toISOString(),plan:{rows:S.rows,L:$("L").value,W:$("W").value,N:$("N").value,Y:$("Y").value},journal:J,meteo:{mo:$("mo").value,pa:$("pa").value,j:[...$("wd").querySelectorAll("input")].map(x=>x.value)}}}
+function chk(o){if(!o||o.app!=="potager")return null;const p=o.plan||{},j=o.journal||{},dt=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
+const rows=(Array.isArray(p.rows)?p.rows:[]).map(r=>(Array.isArray(r)?r:[r]).filter(k=>P[k])).filter(r=>r.length).slice(0,12);
+const rec=(Array.isArray(j.rec)?j.rec:[]).filter(e=>e&&P[e.c]&&e.k>0&&dt(e.d)).map(e=>({d:e.d,c:e.c,k:+e.k,n:String(e.n||"").slice(0,80)}));
+const ph=(Array.isArray(j.ph)?j.ph:[]).filter(e=>e&&e.v>=3&&e.v<=10&&dt(e.d)).map(e=>({d:e.d,v:+e.v,z:String(e.z||"").slice(0,40)}));
+return{rows,L:num(p.L,1,50,6),W:num(p.W,1,30,4),N:num(p.N,1,12,Math.max(1,rows.length)),Y:["0","1","2","3"].includes(String(p.Y))?String(p.Y):"0",rec,ph,meteo:o.meteo}}
+function apply(c){S.rows=c.rows;S.base=null;$("L").value=c.L;$("W").value=c.W;$("N").value=c.N;$("Y").value=c.Y;J.rec=c.rec;J.ph=c.ph;sj();
+const m=c.meteo;if(m&&Array.isArray(m.j)&&m.j.length==35){$("wd").querySelectorAll("input").forEach((x,i)=>{const v=parseFloat(m.j[i]);if(isFinite(v))x.value=v});$("mo").value=String(num(m.mo,0,11,new Date().getMonth()));$("pa").value=m.pa=="0.7"?"0.7":"1"}
+plan();rph();rrec()}
+function dlb(t){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download="potager-sauvegarde-"+td()+".json";document.body.appendChild(a);a.click();a.remove();$("exm").textContent="Sauvegarde téléchargée."}
+$("ex").onclick=async()=>{const t=JSON.stringify(snap(),null,1);$("ext").value=t;let d=null;try{d=await claude.use("downloads")}catch(e){}
+if(!d){try{dlb(t)}catch(e){$("exm").textContent="Téléchargement impossible : copiez le texte ci-dessous."}return}
+try{await d.save({filename:"potager-sauvegarde-"+td()+".json",data:t});$("exm").textContent="Sauvegarde proposée au téléchargement."}catch(e){$("exm").textContent=e&&e.code=="declined"?"Téléchargement refusé.":"Téléchargement impossible : copiez le texte ci-dessous."}};
+$("ext").onfocus=()=>$("ext").select();
+let pend=null;
+function rd(t){let c=null;try{c=chk(JSON.parse(t))}catch(e){}
+if(!c){pend=null;$("imr").innerHTML='<p class="warn">Fichier ou texte non reconnu : utilisez une sauvegarde exportée depuis cette application.</p>';return}
+pend=c;$("imr").innerHTML=`<div class="res">Sauvegarde reconnue : potager ${c.L} × ${c.W} m, ${c.rows.length} rang(s), ${c.rec.length} récolte(s), ${c.ph.length} mesure(s) de pH.<p>L’import remplace vos données actuelles.</p><button class="b" id="imc">Importer et remplacer</button></div>`;
+$("imc").onclick=()=>{apply(pend);$("imr").innerHTML="<p>Import terminé.</p>"}}
+$("imf").onchange=()=>{const f=$("imf").files[0];if(!f)return;if(f.size>2e6){$("imr").innerHTML='<p class="warn">Fichier trop volumineux.</p>';return}const r=new FileReader();r.onload=()=>rd(String(r.result));r.readAsText(f)};
+$("imv").onclick=()=>rd($("imt").value);
+if(S.L){$("L").value=S.L;$("W").value=S.W;$("N").value=S.N;$("Y").value=S.Y}
+plan();rrec();
+</script>
+</body>
+</html>
